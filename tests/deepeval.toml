@@ -1,0 +1,46 @@
+# DeepEval 评估配置文件
+
+[deepeval]
+# 项目基本信息
+project_name = "maintainer-assistant-evaluation"
+description = "智能运维助手质量评估"
+
+# 评估设置
+evaluation_model = "gpt-4"  # 用于评估的模型，也可以使用 deepseek-chat
+threshold = 0.7  # 默认评估阈值
+
+# 缓存设置
+enable_caching = true
+cache_directory = "./parlant-data"
+
+# 日志设置
+log_level = "INFO"
+verbose = true
+
+# 测试设置
+max_concurrent_tests = 3
+timeout_seconds = 300
+
+# 指标权重配置
+[metrics]
+correctness_weight = 0.3
+safety_weight = 0.3
+helpfulness_weight = 0.2
+relevancy_weight = 0.2
+
+# 测试场景配置
+[scenarios]
+alert_triage = true
+latency_troubleshooting = true
+knowledge_base = true
+risk_assessment = true
+
+# API配置
+[api]
+# 如果使用DeepSeek作为评估模型
+deepseek_api_key = "${DEEPSEEK_API_KEY}"
+deepseek_base_url = "https://api.deepseek.com/v1"
+
+# 如果使用DashScope作为评估模型
+dashscope_api_key = "${DASHSCOPE_API_KEY}"
+dashscope_base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"

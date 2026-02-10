@@ -1,0 +1,42 @@
+# Python byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# IDE files
+.idea/
+.vscode/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Editor backup files
+*~
+.*.sw[op]
+
+# Project specific directories
+# Session files
+session/
+
+# Output files
+
+
+# Parlant data and logs
+parlant-data/
+
+# Test cache
+pytest_cache/
+
+# Poetry lock file
+poetry.lock
+
+.claude/

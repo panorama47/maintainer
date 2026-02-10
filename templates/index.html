@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parlant Script Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 50px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+
+        .nav a {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 30px;
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            font-size: 15px;
+            border-radius: 50px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50px;
+            z-index: 0;
+        }
+
+        .nav a span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav a:hover:not(.active) {
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .nav a.active {
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav a.active::after {
+            content: '✓';
+            margin-left: 6px;
+            font-size: 14px;
+        }
+        .layout {
+            display: flex;
+            gap: 30px;
+            min-height: 500px;
+        }
+        .left-panel {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .right-panel {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .input-section {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px 0;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .output-section {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+        .error {
+            color: #d32f2f;
+            background-color: #ffebee;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        .success {
+            color: #388e3c;
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .button-group button {
+            flex: 1;
+            margin: 0;
+        }
+        .copy-btn, .save-btn {
+            background-color: #2196F3;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .copy-btn:hover, .save-btn:hover {
+            background-color: #1976D2;
+        }
+        .time-display {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+        /* .code-container 样式已移至内联样式中 */
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Parlant Script Generator</h1>
+        <p class="subtitle">基于大模型的智能剧本生成工具</p>
+
+        <div class="nav">
+            <a href="/" class="active"><span>📝 脚本生成器</span></a>
+            <a href="/requirement"><span>📋 需求描述生成器</span></a>
+        </div>
+        
+        <div class="layout">
+            <div class="left-panel">
+                <div class="input-section">
+                    <label for="model">选择模型：</label>
+                    <select id="model">
+                        <option value="qwen3-max">Qwen3-Max</option>
+                        <option value="qwen3-coder-plus">Qwen3-Coder-Plus</option>
+                        <option value="deepseek-v3.2">DeepSeek-V3.2</option>
+                        <option value="deepseek-chat">DeepSeek-Chat</option>
+                        <option value="deepseek-coder">DeepSeek-Coder</option>
+                    </select>
+                    
+                    <label for="requirements">请输入您的需求描述：</label>
+                    <textarea id="requirements" placeholder="例如：请帮我创建一个银行转账助手，需要支持查询余额和转账功能..." style="min-height: 300px;"></textarea>
+                    <button id="generateBtn" onclick="generateScript()">生成 Parland 脚本</button>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="output-section">
+                    <label for="result">生成的代码：</label>
+                    <div id="timeDisplay" class="time-display" style="display: none;"></div>
+                    <div id="buttonGroup" class="button-group" style="display: none;">
+                        <button class="copy-btn" onclick="copyCode(event)">复制代码</button>
+                        <button class="save-btn" onclick="saveCode()">保存代码</button>
+                    </div>
+                    <textarea id="result" readonly style="font-family: 'Courier New', monospace; font-size: 14px; background-color: #f8f8f8; width: 100%; min-height: 400px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; box-sizing: border-box;"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedCode = '';
+
+        async function generateScript() {
+            const requirements = document.getElementById('requirements').value;
+            const model = document.getElementById('model').value;
+            const resultDiv = document.getElementById('result');
+            const generateBtn = document.getElementById('generateBtn');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const buttonGroup = document.getElementById('buttonGroup');
+
+            if (!requirements.trim()) {
+                resultDiv.value = '请先输入需求描述';
+                return;
+            }
+
+            // 隐藏按钮和耗时显示
+            buttonGroup.style.display = 'none';
+            timeDisplay.style.display = 'none';
+
+            // 显示加载状态
+            resultDiv.innerHTML = '正在生成代码，请稍候...';
+            generateBtn.disabled = true;
+            generateBtn.textContent = '生成中...';
+
+            // 记录开始时间
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        requirements: requirements,
+                        model: model
+                    })
+                });
+
+                const data = await response.json();
+
+                // 计算耗时
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+
+                if (response.ok) {
+                    // 保存生成的代码
+                    generatedCode = data.script;
+
+                    // 显示生成的代码
+                    resultDiv.value = generatedCode;
+
+                    // 显示耗时
+                    timeDisplay.textContent = `生成耗时: ${duration} 秒`;
+                    timeDisplay.style.display = 'block';
+
+                    // 显示按钮组
+                    buttonGroup.style.display = 'flex';
+                } else {
+                    // 显示错误信息
+                    resultDiv.value = '错误: ' + data.error;
+                }
+            } catch (error) {
+                resultDiv.value = '网络错误: ' + error.message;
+            } finally {
+                // 恢复按钮状态
+                generateBtn.disabled = false;
+                generateBtn.textContent = '生成 Parland 脚本';
+            }
+        }
+
+        function copyCode(event) {
+            if (!generatedCode) {
+                alert('没有可复制的代码');
+                return;
+            }
+
+            // 使用 Clipboard API 复制代码
+            navigator.clipboard.writeText(generatedCode).then(() => {
+                // 临时改变按钮文本以提供反馈
+                const copyBtn = event.target;
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '已复制!';
+                copyBtn.style.backgroundColor = '#4CAF50';
+
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.style.backgroundColor = '';
+                }, 2000);
+            }).catch(err => {
+                alert('复制失败: ' + err.message);
+            });
+        }
+
+        function saveCode() {
+            if (!generatedCode) {
+                alert('没有可保存的代码');
+                return;
+            }
+
+            // 创建 Blob 对象
+            const blob = new Blob([generatedCode], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+
+            // 创建临时下载链接
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'parlant_script_' + new Date().getTime() + '.py';
+            document.body.appendChild(a);
+            a.click();
+
+            // 清理
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>
