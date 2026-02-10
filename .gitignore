@@ -39,4 +39,4 @@ pytest_cache/
 # Poetry lock file
 poetry.lock
 
-.claude/
+claude/
